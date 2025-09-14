@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+  <meta charset="utf-8" />
+  <title>Shake Feedback Form</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Star rating styles */
+    .rating {
+      display: flex;
+      flex-direction: row-reverse;
+      justify-content: flex-end;
+      gap: 0.25rem;
+    }
+
+    .rating input {
+      display: none;
+    }
+
+    .rating label {
+      font-size: 2.25rem;
+      color: #94a3b8;
+      /* Tailwind slate-400 */
+      cursor: pointer;
+      transition: color 0.3s ease;
+      user-select: none;
+    }
+
+    .rating label::before {
+      content: '★';
+    }
+
+    .rating input:checked~label,
+    .rating label:hover,
+    .rating label:hover~label {
+      color: #14b8a6;
+      /* Tailwind teal-400 */
+    }
+
+    /* Radio group pill style */
+    .radio-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .radio-group label {
+      cursor: pointer;
+      padding: 0.5rem 1rem;
+      border: 2px solid #14b8a6;
+      /* teal-400 */
+      border-radius: 9999px;
+      /* full pill */
+      font-weight: 600;
+      color: #0f766e;
+      /* teal-700 */
+      user-select: none;
+      transition: background-color 0.3s, color 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .radio-group input[type="radio"] {
+      display: none;
+    }
+
+    .radio-group input[type="radio"]:checked+label {
+      background-color: #14b8a6;
+      /* teal-400 */
+      color: white;
+      border-color: #14b8a6;
+    }
+
+    /* For accessibility: focus ring on hidden inputs */
+    .radio-group input[type="radio"]:focus-visible+label {
+      outline: 2px solid #14b8a6;
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+
+<body class="bg-gradient-to-r from-sky-100 via-cyan-50 to-sky-100 min-h-screen flex items-center justify-center p-6">
+  <main class="bg-white shadow-xl rounded-2xl max-w-3xl w-full p-10 md:p-14">
+
+    <!-- Logo -->
+    <div class="flex justify-center mb-6">
+      <img src="GronLiv.png" alt="Logo" class="w-full max-w-xs md:max-w-md h-auto" />
+    </div>
+
+    <h1
+      class="text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-teal-600 via-cyan-500 to-amber-400 mb-10 text-center tracking-tight drop-shadow-lg">
+      Shake Feedback
+    </h1>
+
+    <form id="feedbackForm" class="space-y-8 text-teal-900 font-semibold">
+
+      <!-- Shake Type -->
+      <div>
+        <label for="shake_type" class="block mb-3 text-lg font-bold">Shake Type:</label>
+        <div class="relative">
+          <select id="shake_type" name="shake_type" required
+            class="w-full appearance-none rounded-xl border-2 border-teal-300 bg-white px-5 py-3 text-teal-900 placeholder-teal-400 focus:outline-none focus:ring-4 focus:ring-teal-300 transition font-semibold shadow-sm">
+            <option value="" disabled selected hidden>— Select Shake —</option>
+            <option value="Banana Protein Shake">Banana Protein Shake</option>
+            <option value="Makhana Protein Shake">Makhana Protein Shake</option>
+          </select>
+          <span class="pointer-events-none absolute right-5 top-1/2 transform -translate-y-1/2 text-teal-400 text-xl">
+            ▼
+          </span>
+        </div>
+      </div>
+
+      <!-- Taste Rating -->
+      <div>
+        <label class="block mb-3 text-lg font-bold">1. Taste Rating:</label>
+        <div class="rating" role="radiogroup" aria-label="Taste Rating">
+          <input type="radio" name="taste_rating" id="taste5" value="5⭐⭐⭐⭐⭐" required />
+          <label for="taste5" aria-label="5 stars"></label>
+          <input type="radio" name="taste_rating" id="taste4" value="4⭐⭐⭐⭐" />
+          <label for="taste4" aria-label="4 stars"></label>
+          <input type="radio" name="taste_rating" id="taste3" value="3⭐⭐⭐" />
+          <label for="taste3" aria-label="3 stars"></label>
+          <input type="radio" name="taste_rating" id="taste2" value="2⭐⭐" />
+          <label for="taste2" aria-label="2 stars"></label>
+          <input type="radio" name="taste_rating" id="taste1" value="1⭐" />
+          <label for="taste1" aria-label="1 star"></label>
+        </div>
+      </div>
+
+      <!-- Sweetness -->
+      <div>
+        <label class="block mb-3 text-lg font-bold">2. Sweetness:</label>
+        <div class="radio-group" role="radiogroup" aria-label="Sweetness">
+          <input type="radio" id="sweetness-low" name="sweetness" value="Too low" required />
+          <label for="sweetness-low">Too low</label>
+
+          <input type="radio" id="sweetness-right" name="sweetness" value="Just right" />
+          <label for="sweetness-right">Just right</label>
+
+          <input type="radio" id="sweetness-high" name="sweetness" value="Too high" />
+          <label for="sweetness-high">Too high</label>
+        </div>
+      </div>
+
+      <!-- Flavor Balance -->
+      <div>
+        <label class="block mb-3 text-lg font-bold">3. Flavor Balance Enjoyable?</label>
+        <div class="radio-group" role="radiogroup" aria-label="Flavor Balance Enjoyable">
+          <input type="radio" id="flavor-yes" name="flavor_balance" value="Yes" required />
+          <label for="flavor-yes">Yes</label>
+
+          <input type="radio" id="flavor-no" name="flavor_balance" value="No" />
+          <label for="flavor-no">No</label>
+
+          <input type="radio" id="flavor-change" name="flavor_balance" value="Needs change" />
+          <label for="flavor-change">Needs change</label>
+        </div>
+      </div>
+
+      <!-- Aftertaste -->
+      <div>
+        <label class="block mb-3 text-lg font-bold">4. Aftertaste:</label>
+        <div class="radio-group" role="radiogroup" aria-label="Aftertaste">
+          <input type="radio" id="aftertaste-good" name="aftertaste" value="Good" required />
+          <label for="aftertaste-good">Good</label>
+
+          <input type="radio" id="aftertaste-neutral" name="aftertaste" value="Neutral" />
+          <label for="aftertaste-neutral">Neutral</label>
+
+          <input type="radio" id="aftertaste-unpleasant" name="aftertaste" value="Unpleasant" />
+          <label for="aftertaste-unpleasant">Unpleasant</label>
+        </div>
+      </div>
+
+      <!-- Consistency -->
+      <div>
+        <label class="block mb-3 text-lg font-bold">5. Consistency:</label>
+        <div class="radio-group" role="radiogroup" aria-label="Consistency">
+          <input type="radio" id="consistency-thin" name="consistency" value="Too thin" required />
+          <label for="consistency-thin">Too thin</label>
+
+          <input type="radio" id="consistency-right" name="consistency" value="Just right" />
+          <label for="consistency-right">Just right</label>
+
+          <input type="radio" id="consistency-thick" name="consistency" value="Too thick" />
+          <label for="consistency-thick">Too thick</label>
+        </div>
+      </div>
+
+      <!-- Freshness -->
+      <div>
+        <label class="block mb-3 text-lg font-bold">6. Freshness:</label>
+        <div class="radio-group" role="radiogroup" aria-label="Freshness">
+          <input type="radio" id="freshness-yes" name="freshness" value="Yes" required />
+          <label for="freshness-yes">Yes</label>
+
+          <input type="radio" id="freshness-no" name="freshness" value="No" />
+          <label for="freshness-no">No</label>
+        </div>
+      </div>
+
+      <!-- Packaging -->
+      <div>
+        <label class="block mb-3 text-lg font-bold">7. Packaging Rating:</label>
+        <div class="rating" role="radiogroup" aria-label="Packaging Rating">
+          <input type="radio" name="packaging" id="pack5" value="5⭐⭐⭐⭐⭐" required />
+          <label for="pack5" aria-label="5 stars"></label>
+          <input type="radio" name="packaging" id="pack4" value="4⭐⭐⭐⭐" />
+          <label for="pack4" aria-label="4 stars"></label>
+          <input type="radio" name="packaging" id="pack3" value="3⭐⭐⭐" />
+          <label for="pack3" aria-label="3 stars"></label>
+          <input type="radio" name="packaging" id="pack2" value="2⭐⭐" />
+          <label for="pack2" aria-label="2 stars"></label>
+          <input type="radio" name="packaging" id="pack1" value="1⭐" />
+          <label for="pack1" aria-label="1 star"></label>
+        </div>
+      </div>
+
+      <!-- Quantity -->
+      <div>
+        <label class="block mb-3 text-lg font-bold">8. Quantity (300ml):</label>
+        <div class="radio-group" role="radiogroup" aria-label="Quantity">
+          <input type="radio" id="quantity-little" name="quantity" value="Too little" required />
+          <label for="quantity-little">Too little</label>
+
+          <input type="radio" id="quantity-enough" name="quantity" value="Enough" />
+          <label for="quantity-enough">Enough</label>
+
+          <input type="radio" id="quantity-much" name="quantity" value="Too much" />
+          <label for="quantity-much">Too much</label>
+        </div>
+      </div>
+
+      <!-- Price -->
+      <div>
+        <label for="price" class="block mb-3 text-lg font-bold">9. Price Recommendation (₹):</label>
+        <input id="price" name="price" type="number" placeholder="Price" required min="80" max="250"
+          class="w-full rounded-lg border-2 border-teal-300 px-5 py-3 placeholder-teal-400 text-teal-900 focus:outline-none focus:ring-4 focus:ring-teal-300 transition" />
+      </div>
+
+      <!-- Recommend -->
+      <div>
+        <label class="block mb-3 text-lg font-bold">10. Recommend to a friend?</label>
+        <div class="radio-group" role="radiogroup" aria-label="Recommend to a friend">
+          <input type="radio" id="recommend-yes" name="recommend" value="Yes" required />
+          <label for="recommend-yes">Yes</label>
+
+          <input type="radio" id="recommend-no" name="recommend" value="No" />
+          <label for="recommend-no">No</label>
+
+          <input type="radio" id="recommend-maybe" name="recommend" value="Maybe" />
+          <label for="recommend-maybe">Maybe</label>
+        </div>
+      </div>
+
+      <button type="submit"
+        class="w-full bg-gradient-to-r from-amber-300 via-teal-200 to-cyan-300 hover:from-amber-400 hover:to-teal-400 text-teal-900 font-extrabold py-4 rounded-xl shadow-lg transition focus:outline-none focus:ring-6 focus:ring-amber-200">
+        🚀 Submit Feedback
+      </button>
+
+    </form>
+
+    <p id="response" class="mt-8 text-center text-teal-900 font-semibold"></p>
+  </main>
+
+  <script>
+    document.getElementById('feedbackForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const data = Object.fromEntries(new FormData(form).entries());
+      const res = await fetch('/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      const responseEl = document.getElementById('response');
+      if (res.ok) {
+        responseEl.textContent = '✅ Thanks — your feedback was submitted!';
+        responseEl.classList.remove('text-red-600');
+        responseEl.classList.add('text-green-600');
+        form.reset();
+        // Manually uncheck all radio buttons for consistent visual reset
+        form.querySelectorAll('input[type="radio"]').forEach(input => input.checked = false);
+      } else {
+        const txt = await res.text();
+        responseEl.textContent = '❌ Error: ' + txt;
+        responseEl.classList.remove('text-green-600');
+        responseEl.classList.add('text-red-600');
+      }
+    });
+  </script>
+</body>
+
+</html>

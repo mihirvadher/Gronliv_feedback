@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <title>Admin Dashboard — Feedbacks</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body,
+    html {
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f5f7fa;
+      color: #333;
+      height: 100vh;
+      display: flex;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 260px;
+      background: #1e2a38;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 0;
+      box-shadow: 2px 0 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .sidebar h2 {
+      margin: 0 0 30px 20px;
+      font-weight: 700;
+      font-size: 1.5rem;
+      letter-spacing: 1px;
+    }
+
+    .nav-link {
+      padding: 15px 30px;
+      color: #aab8c2;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 1rem;
+      transition: background 0.3s, color 0.3s;
+      border-left: 4px solid transparent;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      background: #2c3e50;
+      color: #fff;
+      border-left-color: #007bff;
+    }
+
+    /* Main content */
+    .main-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    /* Header */
+    header {
+      background: #007bff;
+      color: white;
+      padding: 0 30px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+      flex-shrink: 0;
+    }
+
+    header h1 {
+      font-weight: 700;
+      font-size: 1.25rem;
+      margin: 0;
+    }
+
+    #qrBox {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    #qrBox img {
+      width: 48px;
+      height: 48px;
+      border-radius: 6px;
+      box-shadow: 0 0 6px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Logout button */
+    #logoutBtn {
+      background: #ff4b5c;
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    #logoutBtn:hover {
+      background: #c0392b;
+    }
+
+    /* Content area */
+    .content {
+      padding: 30px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    /* Cards */
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      margin-bottom: 30px;
+      transition: box-shadow 0.3s ease;
+    }
+
+    .card:hover {
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .card h2 {
+      margin-top: 0;
+      font-weight: 700;
+      font-size: 1.5rem;
+      color: #222;
+      margin-bottom: 20px;
+    }
+
+    /* Buttons */
+    .btn {
+      background: #007bff;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      font-weight: 600;
+      font-size: 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+      box-shadow: 0 3px 8px rgba(0, 123, 255, 0.4);
+      user-select: none;
+    }
+
+    .btn:hover {
+      background: #0056b3;
+      box-shadow: 0 5px 15px rgba(0, 86, 179, 0.6);
+    }
+
+    .btn:disabled {
+      background: #a0b9ff;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* Table */
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 8px;
+      font-size: 0.95rem;
+      min-width: 900px;
+    }
+
+    thead th {
+      text-align: left;
+      padding: 12px 16px;
+      color: #555;
+      font-weight: 700;
+      font-size: 0.95rem;
+      border-bottom: 2px solid #e1e8f0;
+    }
+
+    tbody tr {
+      background: #fff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+      border-radius: 8px;
+      transition: background 0.3s ease;
+    }
+
+    tbody tr:hover {
+      background: #f0f5ff;
+    }
+
+    tbody td {
+      padding: 14px 16px;
+      border: none;
+      color: #444;
+    }
+
+    /* Pager */
+    .pager {
+      margin-top: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    #pageInfo {
+      font-weight: 600;
+      color: #555;
+      min-width: 160px;
+      text-align: center;
+    }
+
+    /* QR Modal */
+    #qrModal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.6);
+      align-items: center;
+      justify-content: center;
+    }
+
+    #qrModalContent {
+      background: #fff;
+      padding: 30px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      max-width: 300px;
+    }
+
+    #qrModalContent img {
+      width: 250px;
+      height: 250px;
+    }
+
+    #qrModalContent button {
+      margin-top: 20px;
+    }
+
+    @media (max-width: 900px) {
+      table {
+        min-width: unset;
+        font-size: 0.85rem;
+      }
+
+      thead th,
+      tbody td {
+        padding: 10px 8px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <nav class="sidebar" aria-label="Main navigation">
+    <h2>Admin Panel</h2>
+    <a href="#" class="nav-link active" aria-current="page">Feedbacks</a>
+  </nav>
+
+  <div class="main-content">
+    <header>
+      <h1>Feedback Dashboard</h1>
+      <div style="display:flex; align-items:center; gap:16px;">
+        <div id="qrBox" aria-label="QR code to open feedback form"></div>
+        <button id="logoutBtn">Logout</button>
+      </div>
+    </header>
+
+    <main class="content" role="main">
+      <section class="card" aria-label="Export feedback data">
+        <button class="btn" id="exportCSV" type="button">Export CSV</button>
+        <button class="btn" id="exportPDF" type="button">Export PDF</button>
+      </section>
+
+      <label>
+        Filter by Shake Type:
+        <select id="shakeFilter">
+          <option value="">All</option>
+          <option value="Banana Protein Shake">Banana Protein Shake</option>
+          <option value="Makhana Protein Shake">Makhana Protein Shake</option>
+        </select>
+      </label>
+
+      <section class="card" aria-label="All feedbacks table">
+        <h2>All Feedbacks</h2>
+        <div style="overflow-x:auto;">
+          <table id="fbTable" role="table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Shake Type</th>
+                <th>Taste</th>
+                <th>Sweetness</th>
+                <th>Flavor Balance</th>
+                <th>Aftertaste</th>
+                <th>Consistency</th>
+                <th>Freshness</th>
+                <th>Packaging</th>
+                <th>Quantity</th>
+                <th>Price</th>
+                <th>Recommend</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+
+
+          <section class="card" aria-label="Feedback Charts">
+            <h2>Feedback Analytics</h2>
+            <div style="display:flex; flex-wrap:wrap; gap:30px;">
+              <div style="flex:1; min-width:300px;">
+                <canvas id="shakeTypeChart"></canvas>
+              </div>
+              <div style="flex:1; min-width:300px;">
+                <canvas id="tasteRatingChart"></canvas>
+              </div>
+              <div style="flex:1; min-width:300px;">
+                <canvas id="recommendChart"></canvas>
+              </div>
+            </div>
+          </section>
+          <section class="card" aria-label="Additional Analytics">
+            <h2>Additional Analytics</h2>
+            <div style="display:flex; flex-wrap:wrap; gap:30px;">
+              <div style="flex:1; min-width:300px;">
+                <canvas id="packagingChart"></canvas>
+              </div>
+              <div style="flex:1; min-width:300px;">
+                <canvas id="priceChart"></canvas>
+              </div>
+            </div>
+          </section>
+
+        </div>
+
+        <nav class="pager">
+          <button class="btn" id="prev">Prev</button>
+          <div id="pageInfo" aria-live="polite" aria-atomic="true"></div>
+          <button class="btn" id="next">Next</button>
+        </nav>
+      </section>
+    </main>
+  </div>
+
+  <!-- QR Modal -->
+  <div id="qrModal">
+    <div id="qrModalContent">
+      <h3>Scan to Open Form</h3>
+      <img id="qrModalImg" src="" alt="QR code for feedback form" />
+      <button class="btn" onclick="document.getElementById('qrModal').style.display='none'">Close</button>
+    </div>
+  </div>
+
+  <script>
+    let page = 1;
+    const limit = 20;
+    let totalPages = 1;
+    let feedbackData = []; // global to store current page data for export
+
+    async function loadFeedbacks() {
+      const shakeType = document.getElementById('shakeFilter').value;
+      let url = `/api/feedbacks?page=${page}&limit=${limit}`;
+      if (shakeType) url += `&shake_type=${encodeURIComponent(shakeType)}`;
+
+      const res = await fetch(url);
+      if (!res.ok) return;
+      const json = await res.json();
+
+      totalPages = json.totalPages || 1;
+
+      const tbody = document.querySelector('#fbTable tbody');
+      tbody.innerHTML = '';
+      for (const f of json.data) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+      <td>${new Date(f.date).toLocaleString()}</td>
+      <td>${f.shake_type}</td>
+      <td>${f.taste_rating}</td>
+      <td>${f.sweetness}</td>
+      <td>${f.flavor_balance}</td>
+      <td>${f.aftertaste}</td>
+      <td>${f.consistency}</td>
+      <td>${f.freshness}</td>
+      <td>${f.packaging}</td>
+      <td>${f.quantity}</td>
+      <td>${f.price}</td>
+      <td>${f.recommend}</td>
+    `;
+        tbody.appendChild(tr);
+      }
+
+      feedbackData = json.data; // store current page for CSV
+
+      document.getElementById('pageInfo').textContent = `Page ${page} of ${totalPages} — total ${json.total}`;
+      document.getElementById('prev').disabled = page <= 1;
+      document.getElementById('next').disabled = page >= totalPages;
+    }
+
+    // Event listeners
+    document.getElementById('shakeFilter').addEventListener('change', () => { page = 1; loadFeedbacks(); loadCharts(); });
+    document.getElementById('prev').addEventListener('click', () => { if (page > 1) { page--; loadFeedbacks(); } });
+    document.getElementById('next').addEventListener('click', () => { if (page < totalPages) { page++; loadFeedbacks(); } });
+
+    // CSV Export including chart details
+    document.getElementById('exportCSV').addEventListener('click', () => {
+      if (!feedbackData.length) return alert("No data to export");
+
+      // Table headers
+      const headers = ['Date', 'Shake Type', 'Taste', 'Sweetness', 'Flavor Balance', 'Aftertaste', 'Consistency', 'Freshness', 'Packaging', 'Quantity', 'Price', 'Recommend'];
+
+      // Table rows
+      const rows = feedbackData.map(f => [
+        f.date,
+        f.shake_type,
+        f.taste_rating,
+        f.sweetness,
+        f.flavor_balance,
+        f.aftertaste,
+        f.consistency,
+        f.freshness,
+        f.packaging,
+        f.quantity,
+        f.price,
+        f.recommend
+      ]);
+
+      // Chart summaries
+      // Prepare chart summaries per shake type
+      const shakeCounts = {}, tasteSum = {}, tasteCount = {}, packSum = {}, packCount = {}, priceSum = {}, priceCount = {}, recCounts = {};
+
+      // Initialize recCounts per shake type
+      feedbackData.forEach(f => {
+        const type = f.shake_type;
+        shakeCounts[type] = (shakeCounts[type] || 0) + 1;
+
+        tasteSum[type] = (tasteSum[type] || 0) + parseFloat(f.taste_rating || 0);
+        tasteCount[type] = (tasteCount[type] || 0) + 1;
+
+        packSum[type] = (packSum[type] || 0) + parseFloat(f.packaging || 0);
+        packCount[type] = (packCount[type] || 0) + 1;
+
+        priceSum[type] = (priceSum[type] || 0) + parseFloat(f.price || 0);
+        priceCount[type] = (priceCount[type] || 0) + 1;
+
+        // Initialize object for this shake type
+        if (!recCounts[type]) recCounts[type] = { Yes: 0, No: 0, Maybe: 0 };
+        recCounts[type][f.recommend] = (recCounts[type][f.recommend] || 0) + 1;
+      });
+
+      // Add chart summary rows
+      rows.push([]);
+      rows.push(['--- Chart Summary ---']);
+      rows.push(['Shake Type', 'Count', 'Avg Taste', 'Avg Packaging', 'Avg Price', 'Recommend Yes', 'Recommend No', 'Recommend Maybe']);
+
+      Object.keys(shakeCounts).forEach(type => {
+        rows.push([
+          type,
+          shakeCounts[type],
+          (tasteSum[type] / tasteCount[type]).toFixed(2),
+          (packSum[type] / packCount[type]).toFixed(2),
+          (priceSum[type] / priceCount[type]).toFixed(2),
+          recCounts[type]['Yes'] || 0,
+          recCounts[type]['No'] || 0,
+          recCounts[type]['Maybe'] || 0
+        ]);
+      });
+
+      const csvContent = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'feedback_report.csv';
+      link.click();
+    });
+
+    // PDF export (optional, keep your existing server-side call)
+    document.getElementById('exportPDF').addEventListener('click', () => {
+      const shakeType = document.getElementById('shakeFilter').value;
+      let url = '/export.pdf';
+      if (shakeType) url += `?shake_type=${encodeURIComponent(shakeType)}`;
+      location.href = url;
+    });
+
+    // QR code
+    async function loadQR() {
+      const res = await fetch('/api/qrcode');
+      if (!res.ok) return;
+      const json = await res.json();
+      const qrBox = document.getElementById('qrBox');
+      const img = document.createElement('img');
+      img.src = json.dataUrl;
+      img.alt = 'QR code';
+      qrBox.appendChild(img);
+      qrBox.addEventListener('click', () => {
+        document.getElementById('qrModal').style.display = 'flex';
+        document.getElementById('qrModalImg').src = json.dataUrl;
+      });
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', () => location.href = '/logout');
+
+    loadFeedbacks();
+    loadQR();
+
+    let shakeTypeChart, tasteRatingChart, recommendChart, packagingChart, priceChart;
+
+    async function loadCharts() {
+      const shakeType = document.getElementById('shakeFilter').value;
+      let url = `/api/feedbacks?page=1&limit=5000`; // load all for charts
+      if (shakeType) url += `&shake_type=${encodeURIComponent(shakeType)}`;
+
+      const res = await fetch(url);
+      if (!res.ok) return;
+      const data = (await res.json()).data;
+
+      // Shake Type Distribution
+      const shakeCounts = {};
+      data.forEach(f => shakeCounts[f.shake_type] = (shakeCounts[f.shake_type] || 0) + 1);
+      const shakeLabels = Object.keys(shakeCounts);
+      const shakeData = Object.values(shakeCounts);
+
+      if (shakeTypeChart) shakeTypeChart.destroy();
+      shakeTypeChart = new Chart(document.getElementById('shakeTypeChart'), {
+        type: 'bar',
+        data: { labels: shakeLabels, datasets: [{ label: 'Feedback Count', data: shakeData, backgroundColor: '#007bff' }] },
+        options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+      });
+
+      // Average Taste Rating per Shake Type
+      const tasteSum = {}, tasteCount = {};
+      data.forEach(f => {
+        tasteSum[f.shake_type] = (tasteSum[f.shake_type] || 0) + parseFloat(f.taste_rating || 0);
+        tasteCount[f.shake_type] = (tasteCount[f.shake_type] || 0) + 1;
+      });
+      const tasteLabels = Object.keys(tasteSum);
+      const tasteAvg = tasteLabels.map(label => (tasteSum[label] / tasteCount[label]).toFixed(2));
+
+      if (tasteRatingChart) tasteRatingChart.destroy();
+      tasteRatingChart = new Chart(document.getElementById('tasteRatingChart'), {
+        type: 'line',
+        data: { labels: tasteLabels, datasets: [{ label: 'Average Taste', data: tasteAvg, borderColor: '#ff4b5c', fill: false, tension: 0.3 }] },
+        options: { responsive: true, scales: { y: { beginAtZero: true, max: 5 } } }
+      });
+
+      // Recommend Yes/No Pie Chart
+      const recCounts = { Yes: 0, No: 0 };
+      data.forEach(f => { recCounts[f.recommend] = (recCounts[f.recommend] || 0) + 1; });
+
+      if (recommendChart) recommendChart.destroy();
+      recommendChart = new Chart(document.getElementById('recommendChart'), {
+        type: 'doughnut',
+        data: { labels: ['Yes', 'No', 'Maybe'], datasets: [{ data: [recCounts['Yes'], recCounts['No'], recCounts['Maybe']], backgroundColor: ['#28a745', '#dc3545', '#ffc107'] }] },
+        options: { responsive: true }
+      });
+
+      // Average Packaging per Shake Type
+      const packSum = {}, packCount = {};
+      data.forEach(f => {
+        const val = parseFloat(f.packaging || 0);
+        packSum[f.shake_type] = (packSum[f.shake_type] || 0) + val;
+        packCount[f.shake_type] = (packCount[f.shake_type] || 0) + 1;
+      });
+      const packLabels = Object.keys(packSum);
+      const packAvg = packLabels.map(label => (packSum[label] / packCount[label]).toFixed(2));
+
+      if (packagingChart) packagingChart.destroy();
+      packagingChart = new Chart(document.getElementById('packagingChart'), {
+        type: 'bar',
+        data: { labels: packLabels, datasets: [{ label: 'Avg Packaging', data: packAvg, backgroundColor: '#ffc107' }] },
+        options: { responsive: true, scales: { y: { beginAtZero: true, max: 5 } } }
+      });
+
+      // Average Price per Shake Type
+      const priceSum = {}, priceCount = {};
+      data.forEach(f => {
+        const val = parseFloat(f.price || 0);
+        priceSum[f.shake_type] = (priceSum[f.shake_type] || 0) + val;
+        priceCount[f.shake_type] = (priceCount[f.shake_type] || 0) + 1;
+      });
+      const priceLabels = Object.keys(priceSum);
+      const priceAvg = priceLabels.map(label => (priceSum[label] / priceCount[label]).toFixed(2));
+
+      if (priceChart) priceChart.destroy();
+      priceChart = new Chart(document.getElementById('priceChart'), {
+        type: 'line',
+        data: { labels: priceLabels, datasets: [{ label: 'Avg Price', data: priceAvg, borderColor: '#17a2b8', fill: false, tension: 0.3 }] },
+        options: { responsive: true, scales: { y: { beginAtZero: true } } }
+      });
+    }
+
+    // Initial load
+    loadCharts();
+  </script>
+
+
+
+
+</body>
+
+</html>

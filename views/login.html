@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+  <meta charset="utf-8" />
+  <title>Admin Login</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body
+  class="bg-cyan-100 min-h-screen flex items-center justify-center p-6"></body>
+  <main class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-10 flex flex-col items-center">
+
+    <!-- Logo placeholder -->
+    <div class="mb-8">
+      <img src="GronLiv.png" alt="GronLiv" class="h-auto width: 500px; object-contain" />
+    </div>
+
+    <h1 class="text-3xl font-extrabold text-blue-900 mb-8">Admin Login</h1>
+
+    <form action="/login" method="post" class="w-full space-y-6">
+      <label class="block text-blue-900 font-semibold mb-2" for="password">Password</label>
+      <input id="password" name="password" type="password" required
+        class="w-full rounded-xl border-2 border-blue-300 px-5 py-3 text-blue-900 placeholder-blue-400 focus:outline-none focus:ring-4 focus:ring-blue-400 transition"
+        placeholder="Enter your password" />
+
+      <button type="submit"
+        class="w-full bg-teal-500 hover:bg-teal-600 text-white font-bold py-3 rounded-xl shadow-md transition focus:outline-none focus:ring-4 focus:ring-teal-300">
+        Login
+      </button>
+    </form>
+
+    <p class="mt-6 text-center text-blue-700 text-sm select-none">Enter the admin password to view feedbacks.</p>
+  </main>
+</body>
+
+</html>
